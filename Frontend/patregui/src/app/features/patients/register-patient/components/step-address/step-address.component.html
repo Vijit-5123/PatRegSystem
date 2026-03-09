@@ -1,0 +1,44 @@
+<div [formGroup]="formGroup" class="step-form">
+  <h2>Address Information</h2>
+
+  <div class="form-grid">
+    <mat-form-field appearance="outline" class="form-field full-width">
+      <mat-label>Street Address *</mat-label>
+      <input matInput formControlName="street">
+      <mat-error *ngIf="formGroup.get('street')?.hasError('required')">Street address is required</mat-error>
+      <mat-error *ngIf="formGroup.get('street')?.hasError('whitespace')">Cannot contain only spaces</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>City *</mat-label>
+      <input matInput formControlName="city" (focus)="onCityFocus()" (blur)="hideCitySuggestionsWithDelay()">
+      <mat-error *ngIf="formGroup.get('city')?.hasError('required')">City is required</mat-error>
+      <mat-error *ngIf="formGroup.get('city')?.hasError('whitespace')">Cannot contain only spaces</mat-error>
+      <div *ngIf="showCitySuggestions && filteredCities.length > 0" class="suggestions-list">
+        <div *ngFor="let city of filteredCities" (mousedown)="selectCity(city)" class="suggestion-item">
+          {{ city }}
+        </div>
+      </div>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>State *</mat-label>
+      <mat-select formControlName="state">
+        <mat-option value="">Select State</mat-option>
+        <mat-option *ngFor="let state of usStates" [value]="state.code">{{ state.name }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('state')?.hasError('required')">State is required</mat-error>
+      <mat-error *ngIf="formGroup.get('state')?.hasError('minlength')">State must be 2 characters</mat-error>
+      <mat-error *ngIf="formGroup.get('state')?.hasError('maxlength')">State must be 2 characters</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>ZIP Code *</mat-label>
+      <input matInput formControlName="zipCode" placeholder="12345">
+      <mat-spinner *ngIf="isZipLoading" diameter="20" class="zip-loader"></mat-spinner>
+      <mat-error *ngIf="formGroup.get('zipCode')?.hasError('required')">ZIP code is required</mat-error>
+      <mat-error *ngIf="formGroup.get('zipCode')?.hasError('invalidZip')">ZIP must be 5 digits or 5+4 format</mat-error>
+      <mat-hint *ngIf="zipLookupError" class="zip-error">{{ zipLookupError }}</mat-hint>
+    </mat-form-field>
+  </div>
+</div>

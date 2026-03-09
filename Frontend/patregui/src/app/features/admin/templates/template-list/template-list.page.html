@@ -1,0 +1,100 @@
+<div class="template-list-container">
+  <div class="page-header">
+    <h1>Assessment Templates</h1>
+    <button class="btn-create" (click)="openModal()">+ Create Template</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <p>Loading templates...</p>
+    </div>
+  }
+
+  @if (!isLoading() && templates().length === 0) {
+    <div class="empty-state">
+      <p>No templates found. Create your first template to get started.</p>
+    </div>
+  }
+
+  @if (!isLoading() && templates().length > 0) {
+    <div class="table-container">
+      <table class="templates-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (template of templates(); track template.id) {
+            <tr>
+              <td class="template-name">{{ template.name }}</td>
+              <td class="template-desc">{{ template.description || '—' }}</td>
+              <td>
+                <span class="status-badge" [class.active]="template.isActive" [class.inactive]="!template.isActive">
+                  {{ template.isActive ? '✓ Active' : '✗ Inactive' }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <button class="btn-action btn-view" (click)="viewTemplate(template.id)">View</button>
+                @if (template.isActive) {
+                  <button class="btn-action btn-deactivate" (click)="deactivateTemplate(template)">Deactivate</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- Create Template Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Create Assessment Template</h3>
+        <button class="close-btn" (click)="closeModal()">×</button>
+      </div>
+
+      <form [formGroup]="templateForm" (ngSubmit)="createTemplate()">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="name">Template Name *</label>
+            <input 
+              type="text" 
+              id="name" 
+              formControlName="name" 
+              class="form-control"
+              placeholder="e.g., Initial Assessment"
+              maxlength="150">
+            @if (templateForm.get('name')?.invalid && templateForm.get('name')?.touched) {
+              <span class="error-text">Template name is required</span>
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description">Description</label>
+            <textarea 
+              id="description" 
+              formControlName="description" 
+              class="form-control"
+              rows="3"
+              placeholder="Brief description of this template..."
+              maxlength="250"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeModal()" [disabled]="isCreating()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="templateForm.invalid || isCreating()">
+            {{ isCreating() ? 'Creating...' : 'Create Template' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

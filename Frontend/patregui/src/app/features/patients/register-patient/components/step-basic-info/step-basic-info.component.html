@@ -1,0 +1,96 @@
+<div [formGroup]="formGroup" class="step-form">
+  <h2>Basic Information</h2>
+
+  <div class="form-grid">
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>First Name *</mat-label>
+      <input matInput formControlName="firstName">
+      <mat-error *ngIf="formGroup.get('firstName')?.hasError('required')">First name is required</mat-error>
+      <mat-error *ngIf="formGroup.get('firstName')?.hasError('whitespace')">Cannot contain only spaces</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Middle Name</mat-label>
+      <input matInput formControlName="middleName">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Last Name *</mat-label>
+      <input matInput formControlName="lastName">
+      <mat-error *ngIf="formGroup.get('lastName')?.hasError('required')">Last name is required</mat-error>
+      <mat-error *ngIf="formGroup.get('lastName')?.hasError('whitespace')">Cannot contain only spaces</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Date of Birth *</mat-label>
+      <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth">
+      <mat-datepicker-toggle matIconSuffix [for]="dobPicker"></mat-datepicker-toggle>
+      <mat-datepicker #dobPicker></mat-datepicker>
+      <mat-error *ngIf="formGroup.get('dateOfBirth')?.hasError('required')">Date of birth is required</mat-error>
+      <mat-error *ngIf="formGroup.get('dateOfBirth')?.hasError('futureDate')">Date of birth cannot be in the future</mat-error>
+      <mat-error *ngIf="formGroup.get('dateOfBirth')?.hasError('invalidAge')">Invalid date of birth</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Gender *</mat-label>
+      <mat-select formControlName="gender">
+        <mat-option value="">Select Gender</mat-option>
+        <mat-option *ngFor="let option of genderOptions" [value]="option.value">{{ option.label }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('gender')?.hasError('required')">Gender is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Marital Status</mat-label>
+      <mat-select formControlName="maritalStatus">
+        <mat-option value="">Select Status</mat-option>
+        <mat-option *ngFor="let option of maritalStatusOptions" [value]="option.value">{{ option.label }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>SSN</mat-label>
+      <input matInput formControlName="ssn" placeholder="XXX-XX-XXXX">
+      <mat-error *ngIf="formGroup.get('ssn')?.hasError('invalidSSN')">SSN must be in format XXX-XX-XXXX</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Email *</mat-label>
+      <input matInput formControlName="email">
+      <mat-error *ngIf="formGroup.get('email')?.hasError('required')">Email is required</mat-error>
+      <mat-error *ngIf="formGroup.get('email')?.hasError('email')">Invalid email format</mat-error>
+      <mat-error *ngIf="formGroup.get('email')?.hasError('emailExists')">Email already exists</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Mobile Phone *</mat-label>
+      <input matInput formControlName="mobilePhone" placeholder="1234567890">
+      <mat-error *ngIf="formGroup.get('mobilePhone')?.hasError('required')">Mobile phone is required</mat-error>
+      <mat-error *ngIf="formGroup.get('mobilePhone')?.hasError('invalidPhone')">Phone must be 10 digits</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Race *</mat-label>
+      <mat-select formControlName="race">
+        <mat-option value="">Select Race</mat-option>
+        <mat-option *ngFor="let race of raceOptions" [value]="race">{{ race }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('race')?.hasError('required')">Race is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Primary Nephrologist *</mat-label>
+      <mat-select formControlName="primaryNephrologistId">
+        <mat-option value="">Select Doctor</mat-option>
+        <mat-option *ngFor="let doctor of doctors" [value]="doctor.id">{{ doctor.fullName }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="formGroup.get('primaryNephrologistId')?.hasError('required')">Primary nephrologist is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field">
+      <mat-label>Home Phone</mat-label>
+      <input matInput formControlName="homePhone" placeholder="1234567890">
+      <mat-error *ngIf="formGroup.get('homePhone')?.hasError('invalidPhone')">Phone must be 10 digits</mat-error>
+    </mat-form-field>
+  </div>
+</div>

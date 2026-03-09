@@ -1,0 +1,7 @@
+@if (status === 'Active') {
+  <mat-chip class="status-active">Active</mat-chip>
+} @else if (status === 'Deleted' || status === 'Inactive') {
+  <mat-chip class="status-inactive">{{ status }}</mat-chip>
+} @else {
+  <mat-chip class="status-default">{{ status }}</mat-chip>
+}

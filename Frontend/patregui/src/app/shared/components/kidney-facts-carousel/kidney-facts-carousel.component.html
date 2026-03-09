@@ -1,0 +1,9 @@
+<mat-card class="kidney-facts-card">
+  <mat-card-content class="facts-content">
+    <div class="facts-header">
+      <mat-icon class="lightbulb-icon">lightbulb</mat-icon>
+      <h3 class="facts-title">Kidney Health Insight</h3>
+    </div>
+    <p class="fact-text" [class.fade-in]="isVisible()" [class.fade-out]="!isVisible()">{{ currentFact() }}</p>
+  </mat-card-content>
+</mat-card>

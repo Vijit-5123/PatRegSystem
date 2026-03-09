@@ -1,0 +1,111 @@
+<app-ui-modal [isOpen]="isOpen" [title]="'Patient Details'" (close)="onClose()">
+  <div *ngIf="patient" class="patient-details">
+    
+    <div class="section">
+      <h3>Basic Information</h3>
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="label">First Name:</span>
+          <span class="value">{{ patient.firstName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Middle Name:</span>
+          <span class="value">{{ patient.middleName || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Last Name:</span>
+          <span class="value">{{ patient.lastName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Date of Birth:</span>
+          <span class="value">{{ patient.dateOfBirth | date:'MM/dd/yyyy' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Gender:</span>
+          <span class="value">{{ getGenderDisplay(patient.gender) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Marital Status:</span>
+          <span class="value">{{ getMaritalStatusDisplay(patient.maritalStatus) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Contact Information</h3>
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="label">Email:</span>
+          <span class="value">{{ patient.email }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Mobile Phone:</span>
+          <span class="value">{{ patient.mobilePhone }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Home Phone:</span>
+          <span class="value">{{ patient.homePhone || 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Address</h3>
+      <div class="details-grid">
+        <div class="detail-item full-width">
+          <span class="label">Street Address:</span>
+          <span class="value">{{ patient.streetAddress }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">City:</span>
+          <span class="value">{{ patient.city }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">State:</span>
+          <span class="value">{{ patient.state }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">ZIP Code:</span>
+          <span class="value">{{ patient.zipCode }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Insurance</h3>
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="label">Provider:</span>
+          <span class="value">{{ patient.insuranceProvider || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Policy Number:</span>
+          <span class="value">{{ patient.policyNumber || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Group Number:</span>
+          <span class="value">{{ patient.groupNumber || 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Emergency Contact</h3>
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="label">Name:</span>
+          <span class="value">{{ patient.emergencyContactName || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Phone:</span>
+          <span class="value">{{ patient.emergencyContactPhone || 'N/A' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Relationship:</span>
+          <span class="value">{{ patient.emergencyContactRelationship || 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</app-ui-modal>

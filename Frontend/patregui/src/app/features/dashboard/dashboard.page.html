@@ -1,0 +1,187 @@
+<div class="dashboard-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="loading-state">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading dashboard data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage()" class="error-state">
+    <mat-icon>error</mat-icon>
+    <p>{{ errorMessage() }}</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!isLoading() && !errorMessage() && statistics()" class="dashboard-content">
+    
+    <!-- Header -->
+    <div class="dashboard-header">
+      <h1>Dashboard</h1>
+      <p>Patient overview and analytics</p>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="stat-cards-grid">
+      <mat-card class="stat-card stat-card-primary">
+        <div class="stat-card-content">
+          <div class="stat-icon">
+            <mat-icon>people</mat-icon>
+          </div>
+          <div class="stat-details">
+            <p class="stat-label">Total Patients</p>
+            <h2 class="stat-value">{{ statistics()!.totalPatients }}</h2>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card stat-card-success">
+        <div class="stat-card-content">
+          <div class="stat-icon">
+            <mat-icon>verified</mat-icon>
+          </div>
+          <div class="stat-details">
+            <p class="stat-label">Active Patients</p>
+            <h2 class="stat-value">{{ statistics()!.activePatients }}</h2>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card stat-card-info">
+        <div class="stat-card-content">
+          <div class="stat-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="stat-details">
+            <p class="stat-label">Recently Added</p>
+            <h2 class="stat-value">{{ statistics()!.recentPatients }}</h2>
+            <p class="stat-subtitle">Last 7 days</p>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <!-- Gender Distribution Donut Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Gender Distribution</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="donut-chart-container">
+            <svg viewBox="0 0 200 200" class="donut-chart">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="40"/>
+              <circle 
+                cx="100" 
+                cy="100" 
+                r="80" 
+                fill="none" 
+                stroke="#42a5f5" 
+                stroke-width="40"
+                [attr.stroke-dasharray]="getMalePercentage() * 5.03 + ' 502.4'"
+                transform="rotate(-90 100 100)"/>
+              <circle 
+                cx="100" 
+                cy="100" 
+                r="80" 
+                fill="none" 
+                stroke="#ec407a" 
+                stroke-width="40"
+                [attr.stroke-dasharray]="getFemalePercentage() * 5.03 + ' 502.4'"
+                [attr.stroke-dashoffset]="-getMalePercentage() * 5.03"
+                transform="rotate(-90 100 100)"/>
+              <circle 
+                cx="100" 
+                cy="100" 
+                r="80" 
+                fill="none" 
+                stroke="#ab47bc" 
+                stroke-width="40"
+                [attr.stroke-dasharray]="getOtherPercentage() * 5.03 + ' 502.4'"
+                [attr.stroke-dashoffset]="-(getMalePercentage() + getFemalePercentage()) * 5.03"
+                transform="rotate(-90 100 100)"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item">
+                <span class="legend-color male"></span>
+                <span class="legend-label">Male ({{ getMalePercentage() }}%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color female"></span>
+                <span class="legend-label">Female ({{ getFemalePercentage() }}%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color other"></span>
+                <span class="legend-label">Other ({{ getOtherPercentage() }}%)</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Age Groups Horizontal Bar Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Age Groups</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="bar-chart-container">
+            <div class="bar-item">
+              <div class="bar-label">0-18 years</div>
+              <div class="bar-wrapper">
+                <div class="bar-fill age1" [style.width.%]="getAgeGroupPercentage('age0To18')"></div>
+                <span class="bar-value">{{ getAgeGroupPercentage('age0To18') }}%</span>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label">19-35 years</div>
+              <div class="bar-wrapper">
+                <div class="bar-fill age2" [style.width.%]="getAgeGroupPercentage('age19To35')"></div>
+                <span class="bar-value">{{ getAgeGroupPercentage('age19To35') }}%</span>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label">36-60 years</div>
+              <div class="bar-wrapper">
+                <div class="bar-fill age3" [style.width.%]="getAgeGroupPercentage('age36To60')"></div>
+                <span class="bar-value">{{ getAgeGroupPercentage('age36To60') }}%</span>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label">60+ years</div>
+              <div class="bar-wrapper">
+                <div class="bar-fill age4" [style.width.%]="getAgeGroupPercentage('age60Plus')"></div>
+                <span class="bar-value">{{ getAgeGroupPercentage('age60Plus') }}%</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Recent Patients Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>CKD Stage Distribution</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="!ckdChartOptions()" class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No CKD stage data available</p>
+        </div>
+
+        <div *ngIf="ckdChartOptions()" class="chart-wrapper">
+          <apx-chart
+            [series]="ckdChartOptions()!.series!"
+            [chart]="ckdChartOptions()!.chart!"
+            [labels]="ckdChartOptions()!.labels!"
+            [colors]="ckdChartOptions()!.colors!"
+            [responsive]="ckdChartOptions()!.responsive!"
+            [legend]="ckdChartOptions()!.legend!"
+          ></apx-chart>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>

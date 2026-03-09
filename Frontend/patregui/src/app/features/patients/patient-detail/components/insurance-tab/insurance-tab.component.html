@@ -1,0 +1,154 @@
+<div class="insurance-section">
+  <div class="section-header">
+    <h2>Insurance Information</h2>
+    @if (canEdit()) {
+      <button mat-raised-button color="primary" (click)="openModal()">Add Insurance</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading insurance information...</p>
+    </div>
+  }
+
+  @if (!loading() && insurances().length === 0) {
+    <div class="empty-state">
+      <p>No insurance found for this patient.</p>
+      @if (canEdit()) {
+        <button mat-raised-button color="primary" (click)="openModal()">Add Insurance</button>
+      }
+    </div>
+  }
+
+  @if (insurances().length > 0 && !loading()) {
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" class="insurance-table">
+        
+        <ng-container matColumnDef="providerName">
+          <th mat-header-cell *matHeaderCellDef>Provider</th>
+          <td mat-cell *matCellDef="let insurance">{{ insurance.providerName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="policyNumber">
+          <th mat-header-cell *matHeaderCellDef>Policy Number</th>
+          <td mat-cell *matCellDef="let insurance">{{ insurance.policyNumber || 'N/A' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="groupNumber">
+          <th mat-header-cell *matHeaderCellDef>Group Number</th>
+          <td mat-cell *matCellDef="let insurance">{{ insurance.groupNumber || 'N/A' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="effectiveDate">
+          <th mat-header-cell *matHeaderCellDef>Effective Date</th>
+          <td mat-cell *matCellDef="let insurance">{{ formatDate(insurance.effectiveDate) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="expiryDate">
+          <th mat-header-cell *matHeaderCellDef>Expiry Date</th>
+          <td mat-cell *matCellDef="let insurance">
+            {{ formatDate(insurance.expiryDate) }}
+            @if (isExpired(insurance.expiryDate)) {
+              <mat-chip class="expired-badge">Expired</mat-chip>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="isPrimary">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let insurance">
+            @if (insurance.isPrimary) {
+              <mat-chip class="primary-badge">Primary</mat-chip>
+            } @else {
+              <mat-chip class="secondary-badge">Secondary</mat-chip>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let insurance" class="actions-cell">
+            @if (canEdit()) {
+              <button mat-icon-button (click)="openModal(insurance)" title="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (!insurance.isPrimary) {
+                <button mat-icon-button (click)="setPrimary(insurance.id)" title="Set Primary">
+                  <mat-icon>star</mat-icon>
+                </button>
+              }
+            }
+            @if (canDelete()) {
+              <button mat-icon-button color="warn" (click)="deleteInsurance(insurance.id)" title="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+</div>
+
+@if (isModalOpen()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <mat-card class="modal-content" (click)="$event.stopPropagation()">
+      <mat-card-header>
+        <mat-card-title>{{ editingInsurance() ? 'Edit' : 'Add' }} Insurance</mat-card-title>
+        <button mat-icon-button class="close-btn" (click)="closeModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="insuranceForm" (ngSubmit)="saveInsurance()">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Provider Name *</mat-label>
+              <input matInput formControlName="providerName" placeholder="Enter provider name">
+              <mat-error *ngIf="insuranceForm.get('providerName')?.hasError('required')">Provider name is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Policy Number</mat-label>
+              <input matInput formControlName="policyNumber" placeholder="Enter policy number">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Group Number</mat-label>
+              <input matInput formControlName="groupNumber" placeholder="Enter group number">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Effective Date</mat-label>
+              <input matInput [matDatepicker]="effectivePicker" formControlName="effectiveDate">
+              <mat-datepicker-toggle matIconSuffix [for]="effectivePicker"></mat-datepicker-toggle>
+              <mat-datepicker #effectivePicker></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Expiry Date</mat-label>
+              <input matInput [matDatepicker]="expiryPicker" formControlName="expiryDate">
+              <mat-datepicker-toggle matIconSuffix [for]="expiryPicker"></mat-datepicker-toggle>
+              <mat-datepicker #expiryPicker></mat-datepicker>
+            </mat-form-field>
+
+            <div class="checkbox-group">
+              <mat-checkbox formControlName="isPrimary">Set as Primary Insurance</mat-checkbox>
+            </div>
+          </div>
+
+          <mat-card-actions>
+            <button mat-button type="button" (click)="closeModal()">Cancel</button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="insuranceForm.invalid">Save</button>
+          </mat-card-actions>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

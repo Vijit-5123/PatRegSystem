@@ -1,0 +1,170 @@
+<div class="template-detail-container">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <p>Loading template...</p>
+    </div>
+  }
+
+  @if (template() && !isLoading()) {
+    <div class="page-header">
+      <div>
+        <button class="back-btn" (click)="goBack()">← Back to Templates</button>
+        <h1>{{ template()!.name }}</h1>
+        @if (template()!.description) {
+          <p class="template-description">{{ template()!.description }}</p>
+        }
+      </div>
+      @if (template()!.isActive) {
+        <button class="btn-deactivate" (click)="deactivateTemplate()">Deactivate Template</button>
+      }
+    </div>
+
+    <div class="template-info">
+      <div class="info-card">
+        <label>Status</label>
+        <span class="status-badge" [class.active]="template()!.isActive" [class.inactive]="!template()!.isActive">
+          {{ template()!.isActive ? '✓ Active' : '✗ Inactive' }}
+        </span>
+      </div>
+      @if (template()!.createdAt) {
+        <div class="info-card">
+          <label>Created</label>
+          <p>{{ template()!.createdAt | date:'medium' }}</p>
+        </div>
+      }
+      @if (template()!.createdBy) {
+        <div class="info-card">
+          <label>Created By</label>
+          <p>{{ template()!.createdBy }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="questions-section">
+      <div class="section-header">
+        <h2>Questions ({{ questions().length }})</h2>
+        <button class="btn-add" (click)="openQuestionModal()">+ Add Question</button>
+      </div>
+
+      @if (questions().length === 0) {
+        <div class="empty-state">
+          <p>No questions added yet. Add your first question to build this template.</p>
+        </div>
+      }
+
+      @if (questions().length > 0) {
+        <div class="questions-list">
+          @for (question of questions(); track question.id) {
+            <div class="question-card">
+              <div class="question-header">
+                <span class="question-order">{{ question.displayOrder }}</span>
+                <div class="question-info">
+                  <h3>{{ question.questionText }}</h3>
+                  <div class="question-meta">
+                    <span class="type-badge">{{ getQuestionTypeLabel(question.questionType) }}</span>
+                    @if (question.isRequired) {
+                      <span class="required-badge">Required</span>
+                    }
+                  </div>
+                </div>
+              </div>
+              @if (question.optionsJson) {
+                <div class="question-options">
+                  <label>Options:</label>
+                  <ul>
+                    @for (option of parseOptions(question.optionsJson); track option) {
+                      <li>{{ option }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Add Question Modal -->
+@if (showQuestionModal()) {
+  <div class="modal-overlay" (click)="closeQuestionModal()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Add Question</h3>
+        <button class="close-btn" (click)="closeQuestionModal()">×</button>
+      </div>
+
+      <form [formGroup]="questionForm" (ngSubmit)="createQuestion()">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="questionText">Question Text *</label>
+            <textarea 
+              id="questionText" 
+              formControlName="questionText" 
+              class="form-control"
+              rows="3"
+              placeholder="Enter your question..."
+              maxlength="500"></textarea>
+            @if (questionForm.get('questionText')?.invalid && questionForm.get('questionText')?.touched) {
+              <span class="error-text">Question text is required</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="questionType">Question Type *</label>
+            <select id="questionType" formControlName="questionType" class="form-control">
+              <option value="">Select Type</option>
+              @for (type of questionTypes; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+            @if (questionForm.get('questionType')?.invalid && questionForm.get('questionType')?.touched) {
+              <span class="error-text">Question type is required</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="displayOrder">Display Order *</label>
+            <input 
+              type="number" 
+              id="displayOrder" 
+              formControlName="displayOrder" 
+              class="form-control"
+              min="1">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isRequired">
+              <span>Required Question</span>
+            </label>
+          </div>
+
+          @if (needsOptions(questionForm.get('questionType')?.value)) {
+            <div class="form-group full-width">
+              <label for="optionsJson">Options (JSON Array) *</label>
+              <textarea 
+                id="optionsJson" 
+                formControlName="optionsJson" 
+                class="form-control"
+                rows="4"
+                placeholder='["Option 1", "Option 2", "Option 3"]'></textarea>
+              <small class="help-text">Enter options as a JSON array. Example: ["Yes", "No", "Maybe"]</small>
+              @if (questionForm.get('optionsJson')?.invalid && questionForm.get('optionsJson')?.touched) {
+                <span class="error-text">Options are required for this question type</span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeQuestionModal()" [disabled]="isCreatingQuestion()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="questionForm.invalid || isCreatingQuestion()">
+            {{ isCreatingQuestion() ? 'Adding...' : 'Add Question' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

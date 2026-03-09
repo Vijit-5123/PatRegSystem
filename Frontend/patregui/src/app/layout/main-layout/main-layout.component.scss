@@ -1,0 +1,234 @@
+// Layout variables
+$sidebar-width: 256px;
+$toolbar-height: 64px;
+$mobile-toolbar-height: 56px;
+$nav-item-height: 48px;
+
+// Container - full-width SaaS layout
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+}
+
+// Sidenav
+.app-sidenav {
+  width: $sidebar-width;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background-color: #ffffff !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--mat-sys-outline-variant);
+    border-radius: 3px;
+  }
+}
+
+// Force solid background on Material sidenav
+::ng-deep .mat-drawer {
+  background-color: #ffffff !important;
+}
+
+// Backdrop styling for mobile overlay
+::ng-deep .mat-drawer-backdrop.mat-drawer-shown {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+}
+
+// Logo
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  flex-shrink: 0;
+  background-color: #ffffff;
+
+  .logo-icon {
+    color: #3f51b5 !important;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: #212121;
+    white-space: nowrap;
+  }
+}
+
+// Navigation list
+mat-nav-list {
+  padding: 8px;
+  flex: 1;
+  background-color: #ffffff;
+
+  a[mat-list-item] {
+    height: $nav-item-height;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    color: var(--mat-sys-on-surface-variant);
+    transition: all 0.2s ease;
+    position: relative;
+
+    &:hover {
+      background-color: var(--mat-sys-hover);
+      color: var(--mat-sys-on-surface);
+    }
+
+    &.active {
+      background-color: rgba(63, 81, 181, 0.12) !important;
+      color: #3f51b5 !important;
+      font-weight: 500;
+
+      mat-icon {
+        color: #3f51b5 !important;
+      }
+    }
+
+    mat-icon[matListItemIcon] {
+      color: var(--mat-sys-on-surface-variant);
+      margin-right: 16px;
+    }
+
+    [matListItemTitle] {
+      font-size: 14px;
+      letter-spacing: 0.25px;
+    }
+  }
+}
+
+// Toolbar
+.app-toolbar {
+  flex-shrink: 0;
+  height: $toolbar-height;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .app-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface);
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin-right: 8px;
+
+    .user-email {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface);
+    }
+
+    .user-role {
+      font-size: 0.75rem;
+      color: var(--mat-sys-on-surface-variant);
+      background: var(--mat-sys-surface-variant);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+  }
+
+  button[mat-icon-button] {
+    color: var(--mat-sys-on-surface-variant);
+
+    &:hover {
+      background-color: var(--mat-sys-hover);
+    }
+
+    &[title="Logout"] {
+      color: var(--mat-sys-error);
+
+      &:hover {
+        background-color: var(--mat-sys-error-container);
+      }
+    }
+  }
+}
+
+// Content area
+mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  padding: 24px;
+  background: var(--mat-sys-surface);
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--mat-sys-outline-variant);
+    border-radius: 4px;
+  }
+}
+
+// Responsive breakpoints
+@media (max-width: 768px) {
+  .app-toolbar {
+    height: $mobile-toolbar-height;
+    padding: 0 8px;
+
+    .app-title {
+      font-size: 16px;
+    }
+
+    .user-info {
+      display: none;
+    }
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .logo {
+    padding: 12px 16px;
+
+    .logo-text {
+      font-size: 16px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .app-toolbar {
+    padding: 0 8px;
+  }
+
+  .content {
+    padding: 12px;
+  }
+}

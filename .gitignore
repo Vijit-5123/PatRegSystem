@@ -1,0 +1,119 @@
+############################
+# Visual Studio
+############################
+
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+############################
+# Build results
+############################
+
+bin/
+obj/
+out/
+build/
+dist/
+publish/
+TestResults/
+
+############################
+# ASP.NET Core
+############################
+
+*.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.pdb
+*.cache
+*.log
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+*.pfx
+
+############################
+# Node / Angular
+############################
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.angular/cache/
+
+############################
+# Environment files
+############################
+
+.env
+.env.local
+.env.development
+.env.production
+src/environments/environment.local.ts
+
+############################
+# OS files
+############################
+
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.temp
+*.bak
+
+############################
+# Logs
+############################
+
+logs/
+*.log
+
+############################
+# Testing
+############################
+
+coverage/
+*.coverage
+*.coveragexml
+
+############################
+# IDE
+############################
+
+.idea/
+.vscode/
+*.code-workspace
+
+############################
+# Database
+############################
+
+*.mdf
+*.ldf
+*.bak
+
+############################
+# Migrations (optional - uncomment if you don't want to track)
+############################
+
+# Backend/PatRegAPI/PatRegAPI/Migrations/
+
+############################
+# Storage / Uploads
+############################
+
+Backend/PatRegAPI/PatRegAPI/Storage/
+wwwroot/uploads/

@@ -1,0 +1,422 @@
+.dashboard-container {
+  padding: 24px;
+  background-color: #f5f5f5;
+  min-height: calc(100vh - 64px);
+}
+
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #9e9e9e;
+  }
+
+  p {
+    color: #757575;
+    font-size: 16px;
+  }
+}
+
+.dashboard-content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 500;
+    color: #212121;
+  }
+
+  p {
+    margin: 0;
+    color: #757575;
+    font-size: 16px;
+  }
+}
+
+// Stat Cards Grid
+.stat-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 24px;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+  }
+}
+
+.stat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.stat-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    color: white;
+  }
+}
+
+.stat-details {
+  flex: 1;
+
+  .stat-label {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: #757575;
+    font-weight: 500;
+  }
+
+  .stat-value {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 600;
+    color: #212121;
+  }
+
+  .stat-subtitle {
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    color: #9e9e9e;
+  }
+}
+
+.stat-card-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+  .stat-icon {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .stat-label,
+  .stat-value,
+  .stat-subtitle {
+    color: white !important;
+  }
+}
+
+.stat-card-success {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+
+  .stat-icon {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .stat-label,
+  .stat-value,
+  .stat-subtitle {
+    color: white !important;
+  }
+}
+
+.stat-card-info {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+
+  .stat-icon {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .stat-label,
+  .stat-value,
+  .stat-subtitle {
+    color: white !important;
+  }
+}
+
+// Charts Grid
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.chart-card {
+  padding: 0;
+
+  mat-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #212121;
+    }
+  }
+
+  mat-card-content {
+    padding: 24px;
+  }
+}
+
+// Donut Chart
+.donut-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.donut-chart {
+  width: 200px;
+  height: 200px;
+
+  circle {
+    transition: stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease;
+  }
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+
+  &.male {
+    background-color: #42a5f5;
+  }
+
+  &.female {
+    background-color: #ec407a;
+  }
+
+  &.other {
+    background-color: #ab47bc;
+  }
+}
+
+.legend-label {
+  font-size: 14px;
+  color: #616161;
+}
+
+// Bar Chart
+.bar-chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #616161;
+}
+
+.bar-wrapper {
+  position: relative;
+  height: 32px;
+  background-color: #f5f5f5;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 16px;
+  transition: width 0.5s ease;
+
+  &.age1 {
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  }
+
+  &.age2 {
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+  }
+
+  &.age3 {
+    background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+  }
+
+  &.age4 {
+    background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+  }
+}
+
+.bar-value {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: #212121;
+}
+
+// Recent Patients Table
+.table-card {
+  padding: 0;
+
+  mat-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e0e0e0;
+
+    mat-card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #212121;
+    }
+  }
+
+  mat-card-content {
+    padding: 0;
+  }
+}
+
+.patients-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead {
+    background-color: #f5f5f5;
+
+    th {
+      padding: 16px 24px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+      color: #616161;
+      border-bottom: 2px solid #e0e0e0;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f9f9f9;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: 16px 24px;
+      font-size: 14px;
+      color: #424242;
+
+      &.patient-name {
+        font-weight: 500;
+        color: #212121;
+      }
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #bdbdbd;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0;
+    color: #757575;
+    font-size: 16px;
+  }
+}
+
+.chart-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  min-height: 320px;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 16px;
+  }
+
+  .stat-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header h1 {
+    font-size: 24px;
+  }
+
+  .stat-value {
+    font-size: 28px !important;
+  }
+
+  .patients-table {
+    font-size: 12px;
+
+    thead th,
+    tbody td {
+      padding: 12px 16px;
+    }
+  }
+}

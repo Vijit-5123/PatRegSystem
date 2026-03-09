@@ -1,0 +1,104 @@
+<mat-sidenav-container class="app-container" [hasBackdrop]="isHandset()">
+  <mat-sidenav
+    #drawer
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [disableClose]="false"
+    class="app-sidenav">
+    
+    <div class="logo">
+      <mat-icon class="logo-icon">local_hospital</mat-icon>
+      <span class="logo-text">KidneyCare</span>
+    </div>
+
+    <mat-nav-list>
+      @if (authService.hasAnyRole([AppRoles.Admin, AppRoles.Doctor, AppRoles.Nurse])) {
+        <a mat-list-item 
+           routerLink="/app/dashboard" 
+           routerLinkActive="active" 
+           [routerLinkActiveOptions]="{ exact: true }"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </a>
+      }
+
+      @if (authService.hasAnyRole([AppRoles.Admin, AppRoles.Doctor, AppRoles.Nurse, AppRoles.Receptionist])) {
+        <a mat-list-item 
+           routerLink="/app/patients" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>people</mat-icon>
+          <span matListItemTitle>Patients</span>
+        </a>
+      }
+
+      @if (authService.hasAnyRole([AppRoles.Admin, AppRoles.Receptionist])) {
+        <a mat-list-item 
+           routerLink="/app/patients/register" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>person_add</mat-icon>
+          <span matListItemTitle>Register Patient</span>
+        </a>
+      }
+
+      @if (authService.hasRole(AppRoles.Admin)) {
+        <a mat-list-item 
+           routerLink="/app/admin/applications" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>assignment_ind</mat-icon>
+          <span matListItemTitle>Join Requests</span>
+        </a>
+      }
+
+      @if (authService.hasRole(AppRoles.Admin)) {
+        <a mat-list-item 
+           routerLink="/app/admin/users" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>group</mat-icon>
+          <span matListItemTitle>Users</span>
+        </a>
+      }
+
+      @if (authService.hasRole(AppRoles.Admin)) {
+        <a mat-list-item 
+           routerLink="/app/admin/templates" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>description</mat-icon>
+          <span matListItemTitle>Templates</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" class="app-toolbar">
+      @if (isHandset()) {
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Toggle menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      
+      <span class="app-title">Integrated Kidney Care</span>
+      <span class="spacer"></span>
+      
+      @if (authService.currentUser(); as user) {
+        <div class="user-info">
+          <span class="user-email">{{ user.email }}</span>
+          <span class="user-role">{{ user.roles[0] }}</span>
+        </div>
+        <button mat-icon-button (click)="onLogout()" title="Logout">
+          <mat-icon>logout</mat-icon>
+        </button>
+      }
+    </mat-toolbar>
+
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

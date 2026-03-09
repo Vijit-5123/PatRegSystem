@@ -1,0 +1,75 @@
+<div class="register-patient">
+  <div class="page-header">
+    <h1>{{ isEditMode() ? 'Update Patient' : 'Register Patient' }}</h1>
+    <p>{{ isEditMode() ? 'Update patient information' : 'Complete all steps to register a new patient' }}</p>
+  </div>
+
+  <div class="stepper-card">
+    <div class="stepper">
+      <div *ngFor="let step of steps; let i = index" class="step-item">
+        <div class="step-indicator">
+          <div class="step-circle" 
+               [class.active]="i === currentStep"
+               [class.completed]="i < currentStep">
+            {{ i < currentStep ? '✓' : i + 1 }}
+          </div>
+          <div class="step-label">{{ step }}</div>
+        </div>
+        <div class="step-line" *ngIf="i < steps.length - 1"></div>
+      </div>
+    </div>
+
+    <form [formGroup]="patientForm" class="form-content">
+      <app-step-basic-info 
+        *ngIf="currentStep === 0"
+        [formGroup]="basicInfoForm"
+        [doctors]="doctors()">
+      </app-step-basic-info>
+
+      <app-step-address 
+        *ngIf="currentStep === 1"
+        [formGroup]="addressForm"
+        [isZipLoading]="isZipLoading()"
+        [zipLookupError]="zipLookupError()">
+      </app-step-address>
+
+      <app-step-emergency-contact 
+        *ngIf="currentStep === 2"
+        [formGroup]="insuranceForm">
+      </app-step-emergency-contact>
+
+      <div class="form-actions">
+        <app-ui-button
+          *ngIf="isEditMode()"
+          label="Cancel"
+          variant="outline"
+          (buttonClick)="onCancel()">
+        </app-ui-button>
+
+        <app-ui-button
+          *ngIf="currentStep > 0"
+          label="Back"
+          variant="outline"
+          (buttonClick)="previousStep()">
+        </app-ui-button>
+
+        <app-ui-button
+          *ngIf="currentStep < steps.length - 1"
+          label="Next"
+          variant="primary"
+          [disabled]="!isCurrentStepValid()"
+          (buttonClick)="nextStep()">
+        </app-ui-button>
+
+        <app-ui-button
+          *ngIf="currentStep === steps.length - 1"
+          [label]="isSubmitting ? (isEditMode() ? 'Saving...' : 'Submitting...') : (isEditMode() ? 'Save Changes' : 'Submit')"
+          variant="primary"
+          type="submit"
+          [disabled]="isSubmitting"
+          (buttonClick)="onSubmit()">
+        </app-ui-button>
+      </div>
+    </form>
+  </div>
+</div>

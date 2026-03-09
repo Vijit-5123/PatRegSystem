@@ -1,0 +1,566 @@
+<div class="patient-detail-container">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <p>Loading patient details...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-state">
+      <p>{{ errorMessage() }}</p>
+      <button class="back-btn" (click)="goBack()">Back to Patient List</button>
+    </div>
+  }
+
+  @if (patient() && !isLoading()) {
+    <div class="patient-header">
+      <div>
+        <h1>{{ patient()!.firstName }} {{ patient()!.lastName }}</h1>
+        <p class="patient-mrn">MRN: {{ patient()!.id }}</p>
+      </div>
+      <button class="back-btn" (click)="goBack()">← Back to List</button>
+    </div>
+
+    <div class="tabs-container">
+      <div class="tabs-nav">
+        <button 
+          class="tab-btn" 
+          [class.active]="activeTab() === 'demographics'"
+          (click)="setActiveTab('demographics')">
+          Demographics
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="activeTab() === 'kidney'"
+          (click)="setActiveTab('kidney')">
+          Kidney Profile
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="activeTab() === 'labs'"
+          (click)="setActiveTab('labs')">
+          Lab Results
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="activeTab() === 'assessments'"
+          (click)="setActiveTab('assessments')">
+          Clinical Assessments
+        </button>
+        <button 
+          class="tab-btn" 
+          [class.active]="activeTab() === 'insurance'"
+          (click)="setActiveTab('insurance')">
+          Insurance
+        </button>
+      </div>
+
+      <div class="tab-content">
+        @if (activeTab() === 'demographics') {
+          <div class="demographics-section">
+            <h2>Patient Demographics</h2>
+            
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Full Name</label>
+                <p>{{ patient()!.firstName }} {{ patient()!.middleName }} {{ patient()!.lastName }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Date of Birth</label>
+                <p>{{ patient()!.dateOfBirth | date:'MM/dd/yyyy' }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Gender</label>
+                <p>{{ getGenderDisplay(patient()!.gender) }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Marital Status</label>
+                <p>{{ patient()!.maritalStatus || 'N/A' }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Mobile Phone</label>
+                <p>{{ patient()!.mobilePhone }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Home Phone</label>
+                <p>{{ patient()!.homePhone || 'N/A' }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Email</label>
+                <p>{{ patient()!.email }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Address</label>
+                <p>{{ patient()!.streetAddress }}<br>
+                   {{ patient()!.city }}, {{ patient()!.state }} {{ patient()!.zipCode }}</p>
+              </div>
+
+              <div class="info-item">
+                <label>Emergency Contact</label>
+                <p>{{ patient()!.emergencyContactName || 'N/A' }}<br>
+                   {{ patient()!.emergencyContactRelationship || '' }}<br>
+                   {{ patient()!.emergencyContactPhone || '' }}</p>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (activeTab() === 'insurance') {
+          <app-insurance-tab [patientId]="patient()!.id"></app-insurance-tab>
+        }
+
+        @if (activeTab() === 'kidney') {
+          <div class="kidney-section">
+            <div class="section-header">
+              <h2>Kidney Profile</h2>
+              <div class="action-buttons">
+                @if (kidneyProfile() && authService.hasRole(AppRoles.Doctor)) {
+                  <button class="btn-edit" (click)="openKidneyModal(true)">Edit</button>
+                }
+                @if (kidneyProfile() && authService.hasRole(AppRoles.Admin)) {
+                  <button class="btn-delete" (click)="deleteKidneyProfile()">Delete</button>
+                }
+              </div>
+            </div>
+
+            @if (kidneyLoading()) {
+              <div class="loading-state">
+                <p>Loading kidney profile...</p>
+              </div>
+            }
+
+            @if (kidneyError()) {
+              <div class="error-message">
+                <p>{{ kidneyError() }}</p>
+              </div>
+            }
+
+            @if (!kidneyLoading() && !kidneyProfile()) {
+              <div class="empty-state">
+                <p>No kidney profile found.</p>
+                @if (authService.hasRole(AppRoles.Doctor)) {
+                  <button class="btn-create" (click)="openKidneyModal(false)">Create Profile</button>
+                }
+              </div>
+            }
+
+            @if (kidneyProfile() && !kidneyLoading()) {
+              <div class="info-grid">
+                <div class="info-item">
+                  <label>CKD Stage</label>
+                  <p>{{ getCKDStageDisplay(kidneyProfile()!.ckdStage) }}</p>
+                </div>
+
+                <div class="info-item">
+                  <label>Dialysis Type</label>
+                  <p>{{ getDialysisTypeDisplay(kidneyProfile()!.dialysisType) }}</p>
+                </div>
+
+                @if (kidneyProfile()!.dialysisStartDate) {
+                  <div class="info-item">
+                    <label>Dialysis Start Date</label>
+                    <p>{{ kidneyProfile()!.dialysisStartDate | date:'MM/dd/yyyy' }}</p>
+                  </div>
+                }
+
+                <div class="info-item">
+                  <label>Primary Diagnosis</label>
+                  <p>{{ kidneyProfile()!.primaryDiagnosis }}</p>
+                </div>
+
+                @if (kidneyProfile()!.notes) {
+                  <div class="info-item full-width">
+                    <label>Notes</label>
+                    <p>{{ kidneyProfile()!.notes }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeTab() === 'labs') {
+          <div class="labs-section">
+            <div class="section-header">
+              <h2>Lab Results</h2>
+              @if (authService.hasAnyRole([AppRoles.Doctor, AppRoles.Nurse])) {
+                <button class="btn-create" (click)="openLabModal(false)">Add Lab Result</button>
+              }
+            </div>
+
+            @if (labLoading()) {
+              <div class="loading-state">
+                <p>Loading lab results...</p>
+              </div>
+            }
+
+            @if (labError()) {
+              <div class="error-message">
+                <p>{{ labError() }}</p>
+              </div>
+            }
+
+            @if (!labLoading() && labResults().length === 0) {
+              <div class="empty-state">
+                <p>No lab results found.</p>
+              </div>
+            }
+
+            @if (labResults().length > 0 && !labLoading()) {
+              <div class="table-container">
+                <table class="lab-results-table">
+                  <thead>
+                    <tr>
+                      <th>Test Date</th>
+                      <th>Creatinine</th>
+                      <th>GFR</th>
+                      <th>BUN</th>
+                      <th>Potassium</th>
+                      <th>Hemoglobin</th>
+                      <th>Albumin</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (lab of labResults(); track lab.id) {
+                      <tr>
+                        <td>{{ formatDate(lab.testDate) }}</td>
+                        <td>{{ formatNumber(lab.creatinine) }}</td>
+                        <td>{{ formatNumber(lab.gfr) }}</td>
+                        <td>{{ formatNumber(lab.bun) }}</td>
+                        <td>{{ formatNumber(lab.potassium) }}</td>
+                        <td>{{ formatNumber(lab.hemoglobin) }}</td>
+                        <td>{{ formatNumber(lab.albumin) }}</td>
+                        <td class="actions-cell">
+                          @if (authService.hasRole(AppRoles.Doctor)) {
+                            <button class="btn-icon" (click)="openLabModal(true, lab)" title="Edit">
+                              <span>✏️</span>
+                            </button>
+                          }
+                          @if (authService.hasRole(AppRoles.Admin)) {
+                            <button class="btn-icon" (click)="deleteLabResult(lab.id)" title="Delete">
+                              <span>🗑️</span>
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeTab() === 'assessments') {
+          <div class="assessments-section">
+            <div class="section-header">
+              <h2>Clinical Assessments</h2>
+              @if (authService.hasRole(AppRoles.Doctor)) {
+                <button class="btn-create" (click)="openAssessmentModal()">Create Assessment</button>
+              }
+            </div>
+
+            @if (assessmentLoading()) {
+              <div class="loading-state">
+                <p>Loading assessments...</p>
+              </div>
+            }
+
+            @if (assessmentError()) {
+              <div class="error-message">
+                <p>{{ assessmentError() }}</p>
+              </div>
+            }
+
+            @if (!assessmentLoading() && assessments().length === 0) {
+              <div class="empty-state">
+                <p>No clinical assessments found for this patient.</p>
+                @if (authService.hasRole(AppRoles.Doctor)) {
+                  <button class="btn-create" (click)="openAssessmentModal()">Create Assessment</button>
+                }
+              </div>
+            }
+
+            @if (assessments().length > 0 && !assessmentLoading()) {
+              <div class="table-container">
+                <table class="assessments-table">
+                  <thead>
+                    <tr>
+                      <th>Template Name</th>
+                      <th>Status</th>
+                      <th>Created At</th>
+                      <th>Created By</th>
+                      <th>Reviewed At</th>
+                      <th>Reviewed By</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (assessment of assessments(); track assessment.id) {
+                      <tr>
+                        <td class="template-name">{{ assessment.templateName }}</td>
+                        <td>
+                          <span class="status-badge" [ngClass]="getAssessmentStatusClass(assessment.status)">
+                            {{ getAssessmentStatusDisplay(assessment.status) }}
+                          </span>
+                        </td>
+                        <td>{{ assessment.createdAt | date:'mediumDate' }}</td>
+                        <td>{{ assessment.createdBy }}</td>
+                        <td>{{ assessment.reviewedAt ? (assessment.reviewedAt | date:'mediumDate') : '—' }}</td>
+                        <td>{{ assessment.reviewedBy || '—' }}</td>
+                        <td class="actions-cell">
+                          <button class="btn-action btn-open" (click)="openAssessment(assessment.id)" title="Open">
+                            Open
+                          </button>
+                          @if (canSubmitAssessment(assessment)) {
+                            <button class="btn-action btn-submit" (click)="submitAssessment(assessment.id)" title="Submit">
+                              Submit
+                            </button>
+                          }
+                          @if (canReviewAssessment(assessment)) {
+                            <button class="btn-action btn-review" (click)="reviewAssessment(assessment.id)" title="Review">
+                              Review
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Kidney Profile Modal -->
+@if (showKidneyModal()) {
+  <div class="modal-overlay" (click)="closeKidneyModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isEditMode() ? 'Edit' : 'Create' }} Kidney Profile</h3>
+        <button class="close-btn" (click)="closeKidneyModal()">×</button>
+      </div>
+
+      <form [formGroup]="kidneyForm" (ngSubmit)="saveKidneyProfile()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="ckdStage">CKD Stage *</label>
+            <select id="ckdStage" formControlName="ckdStage" class="form-control">
+              <option value="">Select Stage</option>
+              <option [value]="CKDStage.Stage1">Stage 1</option>
+              <option [value]="CKDStage.Stage2">Stage 2</option>
+              <option [value]="CKDStage.Stage3">Stage 3</option>
+              <option [value]="CKDStage.Stage4">Stage 4</option>
+              <option [value]="CKDStage.Stage5">Stage 5</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dialysisType">Dialysis Type *</label>
+            <select id="dialysisType" formControlName="dialysisType" class="form-control">
+              <option value="">Select Type</option>
+              <option [value]="DialysisType.None">None</option>
+              <option [value]="DialysisType.Hemodialysis">Hemodialysis</option>
+              <option [value]="DialysisType.PeritonealDialysis">Peritoneal Dialysis</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dialysisStartDate">Dialysis Start Date {{ kidneyForm.get('dialysisType')?.value !== DialysisType.None ? '*' : '' }}</label>
+            <input 
+              type="date" 
+              id="dialysisStartDate" 
+              formControlName="dialysisStartDate" 
+              class="form-control"
+              [disabled]="kidneyForm.get('dialysisType')?.value === DialysisType.None">
+          </div>
+
+          <div class="form-group">
+            <label for="primaryDiagnosis">Primary Diagnosis *</label>
+            <input 
+              type="text" 
+              id="primaryDiagnosis" 
+              formControlName="primaryDiagnosis" 
+              class="form-control"
+              placeholder="Enter primary diagnosis">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="notes">Notes</label>
+            <textarea 
+              id="notes" 
+              formControlName="notes" 
+              class="form-control"
+              rows="3"
+              placeholder="Additional notes..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeKidneyModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="kidneyForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Lab Results Modal -->
+@if (showLabModal()) {
+  <div class="modal-overlay" (click)="closeLabModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isLabEditMode() ? 'Edit' : 'Add' }} Lab Result</h3>
+        <button class="close-btn" (click)="closeLabModal()">×</button>
+      </div>
+
+      <form [formGroup]="labForm" (ngSubmit)="saveLabResult()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="testDate">Test Date *</label>
+            <input 
+              type="date" 
+              id="testDate" 
+              formControlName="testDate" 
+              class="form-control"
+              [max]="maxDate">
+          </div>
+
+          <div class="form-group">
+            <label for="creatinine">Creatinine (0-20)</label>
+            <input 
+              type="number" 
+              id="creatinine" 
+              formControlName="creatinine" 
+              class="form-control"
+              step="0.01"
+              placeholder="mg/dL">
+          </div>
+
+          <div class="form-group">
+            <label for="gfr">GFR (0-200)</label>
+            <input 
+              type="number" 
+              id="gfr" 
+              formControlName="gfr" 
+              class="form-control"
+              step="0.01"
+              placeholder="mL/min/1.73m²">
+          </div>
+
+          <div class="form-group">
+            <label for="bun">BUN (0-200)</label>
+            <input 
+              type="number" 
+              id="bun" 
+              formControlName="bun" 
+              class="form-control"
+              step="0.01"
+              placeholder="mg/dL">
+          </div>
+
+          <div class="form-group">
+            <label for="potassium">Potassium (0-10)</label>
+            <input 
+              type="number" 
+              id="potassium" 
+              formControlName="potassium" 
+              class="form-control"
+              step="0.01"
+              placeholder="mEq/L">
+          </div>
+
+          <div class="form-group">
+            <label for="hemoglobin">Hemoglobin (0-25)</label>
+            <input 
+              type="number" 
+              id="hemoglobin" 
+              formControlName="hemoglobin" 
+              class="form-control"
+              step="0.01"
+              placeholder="g/dL">
+          </div>
+
+          <div class="form-group">
+            <label for="albumin">Albumin (0-10)</label>
+            <input 
+              type="number" 
+              id="albumin" 
+              formControlName="albumin" 
+              class="form-control"
+              step="0.01"
+              placeholder="g/dL">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeLabModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="labForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Clinical Assessment Modal -->
+@if (showAssessmentModal()) {
+  <div class="modal-overlay" (click)="closeAssessmentModal()">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Create Assessment</h3>
+        <button class="close-btn" (click)="closeAssessmentModal()">×</button>
+      </div>
+
+      <form [formGroup]="assessmentForm" (ngSubmit)="createAssessment()">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="templateId">Assessment Template *</label>
+            
+            @if (templatesLoading()) {
+              <div class="loading-message">
+                <p>Loading templates...</p>
+              </div>
+            }
+            
+            @if (!templatesLoading() && availableTemplates().length === 0) {
+              <div class="info-message">
+                <p>No active templates available</p>
+              </div>
+            }
+            
+            @if (!templatesLoading() && availableTemplates().length > 0) {
+              <select id="templateId" formControlName="templateId" class="form-control">
+                <option value="">Select Template</option>
+                @for (template of availableTemplates(); track template.id) {
+                  <option [value]="template.id">{{ template.name }}</option>
+                }
+              </select>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeAssessmentModal()" [disabled]="creatingAssessment()">Cancel</button>
+          <button 
+            type="submit" 
+            class="btn-primary" 
+            [disabled]="assessmentForm.invalid || creatingAssessment() || availableTemplates().length === 0">
+            {{ creatingAssessment() ? 'Creating...' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,160 @@
+@use '@angular/material' as mat;
+
+// Include the common styles for Angular Material
+@include mat.core();
+
+// Define the theme using Material 3 API
+$theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$violet-palette,
+    tertiary: mat.$cyan-palette,
+  ),
+  typography: (
+    brand-family: 'Roboto, sans-serif',
+    plain-family: 'Roboto, sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// Apply the theme
+@include mat.all-component-themes($theme);
+
+// Force Material colors with !important
+.mat-mdc-raised-button {
+  &.mat-primary {
+    background-color: #3f51b5 !important;
+    color: white !important;
+    
+    &:hover {
+      background-color: #303f9f !important;
+    }
+  }
+  
+  &.mat-accent {
+    background-color: #009688 !important;
+    color: white !important;
+    
+    &:hover {
+      background-color: #00796b !important;
+    }
+  }
+  
+  &.mat-warn {
+    background-color: #f44336 !important;
+    color: white !important;
+    
+    &:hover {
+      background-color: #d32f2f !important;
+    }
+  }
+}
+
+.mat-mdc-outlined-button {
+  &.mat-primary {
+    border-color: #3f51b5 !important;
+    color: #3f51b5 !important;
+    
+    &:hover {
+      background-color: rgba(63, 81, 181, 0.04) !important;
+    }
+  }
+  
+  &.mat-accent {
+    border-color: #009688 !important;
+    color: #009688 !important;
+    
+    &:hover {
+      background-color: rgba(0, 150, 136, 0.04) !important;
+    }
+  }
+}
+
+.mat-mdc-icon-button {
+  &.mat-primary {
+    color: #3f51b5 !important;
+    
+    &:hover {
+      background-color: rgba(63, 81, 181, 0.04) !important;
+    }
+  }
+  
+  &.mat-accent {
+    color: #009688 !important;
+    
+    &:hover {
+      background-color: rgba(0, 150, 136, 0.04) !important;
+    }
+  }
+  
+  &.mat-warn {
+    color: #f44336 !important;
+    
+    &:hover {
+      background-color: rgba(244, 67, 54, 0.04) !important;
+    }
+  }
+}
+
+.mat-toolbar {
+  &.mat-primary {
+    background-color: #3f51b5 !important;
+    color: white !important;
+  }
+}
+
+.mat-mdc-form-field {
+  &.mat-accent {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: #009688 !important;
+    }
+    
+    &.mdc-text-field--focused {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: #009688 !important;
+        border-width: 2px !important;
+      }
+    }
+  }
+}
+
+.mat-mdc-table {
+  .mat-mdc-header-row {
+    background-color: #e8eaf6 !important;
+  }
+  
+  .mat-mdc-row:hover {
+    background-color: #f3f4f6 !important;
+  }
+}
+
+// Navigation active states
+.mat-mdc-list-item {
+  &.active {
+    background-color: rgba(63, 81, 181, 0.12) !important;
+    color: #3f51b5 !important;
+    
+    .mat-icon {
+      color: #3f51b5 !important;
+    }
+  }
+}
+
+// Chips
+.mat-mdc-chip {
+  &.mat-primary {
+    background-color: #3f51b5 !important;
+    color: white !important;
+  }
+  
+  &.mat-accent {
+    background-color: #009688 !important;
+    color: white !important;
+  }
+}

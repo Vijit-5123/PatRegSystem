@@ -1,0 +1,213 @@
+.page-header-card {
+  margin-bottom: 24px;
+  
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    .header-content {
+      h1 {
+        margin: 0 0 8px 0;
+        color: var(--mat-sys-on-surface);
+      }
+      
+      p {
+        margin: 0;
+        color: var(--mat-sys-on-surface-variant);
+      }
+    }
+    
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+}
+
+.search-card {
+  margin-bottom: 24px;
+  
+  .search-controls {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    
+    .search-field {
+      flex: 1;
+      min-width: 300px;
+    }
+    
+    .sort-field {
+      min-width: 200px;
+    }
+  }
+}
+
+.table-card {
+  .table-container {
+    .patients-table {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      
+      .mat-mdc-header-row {
+        background-color: var(--mat-sys-surface-variant);
+        
+        .mat-mdc-header-cell {
+          font-weight: 600;
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+      
+      .table-row {
+        &:hover {
+          background-color: var(--mat-sys-hover);
+        }
+      }
+      
+      .patient-id {
+        font-weight: 500;
+        color: var(--mat-sys-primary);
+      }
+      
+      .actions-cell {
+        .button-group {
+          display: flex;
+          gap: 4px;
+          justify-content: flex-start;
+        }
+      }
+    }
+    
+    .table-paginator {
+      border-top: 1px solid var(--mat-sys-outline-variant);
+      background-color: var(--mat-sys-surface-variant);
+    }
+  }
+}
+
+.loading-state,
+.empty-state,
+.error-state,
+.success-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+  
+  mat-spinner {
+    margin-bottom: 16px;
+  }
+  
+  h3 {
+    margin: 0 0 8px 0;
+  }
+  
+  p {
+    margin: 0;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  
+  .modal-content {
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    
+    mat-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .close-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+      }
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+      
+      .checkbox-group {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        margin-top: 16px;
+      }
+    }
+    
+    mat-card-actions {
+      display: flex;
+      gap: 12px;
+      
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  
+  .search-controls {
+    flex-direction: column;
+    
+    .search-field,
+    .sort-field {
+      width: 100%;
+    }
+  }
+  
+  .patients-table {
+    .mat-mdc-cell,
+    .mat-mdc-header-cell {
+      padding: 8px 4px;
+      font-size: 12px;
+    }
+  }
+  
+  .modal-content {
+    width: 95%;
+    margin: 16px;
+    
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

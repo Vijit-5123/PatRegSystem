@@ -1,0 +1,119 @@
+<div class="assessment-engine-container">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <p>Loading assessment...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-state">
+      <p>{{ errorMessage() }}</p>
+      <button class="back-btn" (click)="goBack()">Back</button>
+    </div>
+  }
+
+  @if (assessment() && !isLoading()) {
+    <div class="assessment-header">
+      <div class="header-content">
+        <h1>{{ assessment()!.templateName }}</h1>
+        <span class="status-badge" [ngClass]="getStatusClass(assessment()!.status)">
+          {{ getStatusDisplay(assessment()!.status) }}
+        </span>
+      </div>
+      <button class="back-btn" (click)="goBack()">← Back to Patient</button>
+    </div>
+
+    <div class="assessment-info">
+      <div class="info-item">
+        <label>Created At</label>
+        <p>{{ assessment()!.createdAt | date:'medium' }}</p>
+      </div>
+      <div class="info-item">
+        <label>Created By</label>
+        <p>{{ assessment()!.createdBy }}</p>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <form [formGroup]="form">
+        @for (question of questions(); track question.id) {
+          <div class="question-block">
+            <label class="question-label">
+              {{ question.questionText }}
+              @if (question.isRequired) {
+                <span class="required">*</span>
+              }
+            </label>
+
+            @switch (question.questionType) {
+              @case (QuestionType.Text) {
+                <input 
+                  type="text" 
+                  [formControlName]="question.id.toString()" 
+                  class="form-control"
+                  placeholder="Enter your answer">
+              }
+              @case (QuestionType.Number) {
+                <input 
+                  type="number" 
+                  [formControlName]="question.id.toString()" 
+                  class="form-control"
+                  placeholder="Enter a number">
+              }
+              @case (QuestionType.Date) {
+                <input 
+                  type="date" 
+                  [formControlName]="question.id.toString()" 
+                  class="form-control">
+              }
+              @case (QuestionType.Dropdown) {
+                <select [formControlName]="question.id.toString()" class="form-control">
+                  <option value="">Select an option</option>
+                  @for (option of parseOptions(question.optionsJson); track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              }
+              @case (QuestionType.Radio) {
+                <div class="radio-group">
+                  @for (option of parseOptions(question.optionsJson); track option) {
+                    <label class="radio-label">
+                      <input 
+                        type="radio" 
+                        [formControlName]="question.id.toString()" 
+                        [value]="option"
+                        [attr.name]="'question-' + question.id">
+                      <span>{{ option }}</span>
+                    </label>
+                  }
+                </div>
+              }
+              @case (QuestionType.Checkbox) {
+                <div class="checkbox-group">
+                  @for (option of parseOptions(question.optionsJson); track option) {
+                    <label class="checkbox-label">
+                      <input type="checkbox" [value]="option">
+                      <span>{{ option }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            }
+
+            @if (form.get(question.id.toString())?.invalid && form.get(question.id.toString())?.touched) {
+              <span class="error-text">This field is required</span>
+            }
+          </div>
+        }
+      </form>
+
+      @if (isEditable()) {
+        <div class="form-actions">
+          <button class="btn-save" (click)="saveResponses()" [disabled]="form.invalid">
+            Save Responses
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,32 @@
+<div [formGroup]="formGroup" class="step-form">
+  <h2>Emergency Contact</h2>
+
+  <div class="form-section">
+    <h3>Emergency Contact Information</h3>
+    <div class="form-grid">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Contact Name</mat-label>
+        <input matInput formControlName="emergencyContactName">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Contact Phone</mat-label>
+        <input matInput formControlName="emergencyContactPhone" placeholder="1234567890">
+        <mat-error *ngIf="formGroup.get('emergencyContactPhone')?.hasError('invalidPhone')">Phone must be 10 digits</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Relationship</mat-label>
+        <mat-select formControlName="emergencyRelationship">
+          <mat-option value="">Select Relationship</mat-option>
+          <mat-option value="Spouse">Spouse</mat-option>
+          <mat-option value="Parent">Parent</mat-option>
+          <mat-option value="Sibling">Sibling</mat-option>
+          <mat-option value="Child">Child</mat-option>
+          <mat-option value="Friend">Friend</mat-option>
+          <mat-option value="Other">Other</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</div>
