@@ -27,7 +27,6 @@ try
 {
 Log.Information("Starting Patient Registration API");
 
-```
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Host.UseSerilog();
@@ -229,7 +228,7 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
 app.Urls.Add($"http://*:{port}");
 
 app.Run();
-```
+
 
 }
 catch (Exception ex)
