@@ -5,10 +5,10 @@
 "packageManager": "npm@11.6.2",
 
 "scripts": {
-"start": "ng serve",
-"build": "ng build",
-"build:prod": "ng build --configuration production",
-"watch": "ng build --watch --configuration development",
+"start": "npx ng serve",
+"build": "npx ng build",
+"build:prod": "npx ng build --configuration production",
+"watch": "npx ng build --watch --configuration development",
 "test": "ng test"
 },
 
