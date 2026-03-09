@@ -34,63 +34,70 @@ builder.Host.UseSerilog();
 // =========================
 // DATABASE
 // =========================
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (!string.IsNullOrEmpty(connectionString))
+{
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+options.UseSqlServer(connectionString));
+}
+else
+{
+Log.Warning("No database connection string found. Database services not configured.");
+}
 
 // =========================
 // IDENTITY CORE (NO COOKIES)
 // =========================
 builder.Services
-    .AddIdentityCore<ApplicationUser>(options =>
-    {
-        options.Password.RequireDigit = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequiredLength = 6;
-        options.User.RequireUniqueEmail = true;
-    })
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddSignInManager()
-    .AddDefaultTokenProviders();
+.AddIdentityCore<ApplicationUser>(options =>
+{
+options.Password.RequireDigit = true;
+options.Password.RequireUppercase = true;
+options.Password.RequireLowercase = true;
+options.Password.RequireNonAlphanumeric = false;
+options.Password.RequiredLength = 6;
+options.User.RequireUniqueEmail = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddSignInManager()
+.AddDefaultTokenProviders();
 
 // =========================
 // JWT AUTHENTICATION
 // =========================
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
-var jwtKey = jwtSettings["Key"];
-if (string.IsNullOrEmpty(jwtKey))
-    throw new Exception("JWT Key is missing in configuration.");
+var jwtKey = jwtSettings["Key"] ?? "TemporaryDevelopmentKey123456789";
+var issuer = jwtSettings["Issuer"] ?? "PatRegAPI";
+var audience = jwtSettings["Audience"] ?? "PatRegUsers";
 
 var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services
-    .AddAuthentication(options =>
-    {
-        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    })
-    .AddJwtBearer(options =>
-    {
-        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
-        options.SaveToken = true;
+.AddAuthentication(options =>
+{
+options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+options.RequireHttpsMetadata = false;
+options.SaveToken = true;
 
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtSettings["Issuer"],
-            ValidAudience = jwtSettings["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(key),
-            ClockSkew = TimeSpan.Zero
-        };
-    });
+options.TokenValidationParameters = new TokenValidationParameters
+{
+ValidateIssuer = true,
+ValidateAudience = true,
+ValidateLifetime = true,
+ValidateIssuerSigningKey = true,
+ValidIssuer = issuer,
+ValidAudience = audience,
+IssuerSigningKey = new SymmetricSecurityKey(key),
+ClockSkew = TimeSpan.Zero
+};
+});
 
 builder.Services.AddAuthorization();
 
@@ -128,11 +135,11 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.PropertyNamingPolicy =
-            System.Text.Json.JsonNamingPolicy.CamelCase;
-    });
+.AddJsonOptions(options =>
+{
+options.JsonSerializerOptions.PropertyNamingPolicy =
+System.Text.Json.JsonNamingPolicy.CamelCase;
+});
 
 // =========================
 // CORS
@@ -141,13 +148,13 @@ var corsPolicyName = "AllowAngularApp";
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(corsPolicyName, policy =>
-    {
-        policy
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
+options.AddPolicy(corsPolicyName, policy =>
+{
+policy
+.AllowAnyOrigin()
+.AllowAnyHeader()
+.AllowAnyMethod();
+});
 });
 
 // =========================
@@ -157,30 +164,30 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "Enter JWT token like: Bearer {your token}",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT"
-    });
+options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+{
+Description = "Enter JWT token like: Bearer {your token}",
+Name = "Authorization",
+In = ParameterLocation.Header,
+Type = SecuritySchemeType.Http,
+Scheme = "bearer",
+BearerFormat = "JWT"
+});
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
+options.AddSecurityRequirement(new OpenApiSecurityRequirement
+{
+{
+new OpenApiSecurityScheme
+{
+Reference = new OpenApiReference
+{
+Type = ReferenceType.SecurityScheme,
+Id = "Bearer"
+}
+},
+Array.Empty<string>()
+}
+});
 });
 
 var app = builder.Build();
@@ -190,28 +197,33 @@ var app = builder.Build();
 // =========================
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
+try
+{
+var services = scope.ServiceProvider;
 
-    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-    await RoleSeeder.SeedRolesAsync(roleManager);
-    await AdminSeeder.SeedAdminAsync(userManager, roleManager);
+await RoleSeeder.SeedRolesAsync(roleManager);
+await AdminSeeder.SeedAdminAsync(userManager, roleManager);
+}
+catch (Exception ex)
+{
+Log.Warning(ex, "Role seeding skipped.");
+}
 }
 
 // =========================
 // MIDDLEWARE PIPELINE
 // =========================
-app.UseHttpsRedirection();
-
 app.UseSerilogRequestLogging();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+app.UseSwagger();
+app.UseSwaggerUI();
 }
 
 app.UseCors(corsPolicyName);
@@ -228,7 +240,6 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
 app.Urls.Add($"http://*:{port}");
 
 app.Run();
-
 
 }
 catch (Exception ex)
