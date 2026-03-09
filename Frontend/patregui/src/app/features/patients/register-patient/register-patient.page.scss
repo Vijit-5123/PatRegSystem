@@ -57,16 +57,21 @@
   justify-content: center;
   font-weight: 600;
   font-size: 14px;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
 
   &.active {
-    background: var(--primary);
+    background: #3b82f6;
     color: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    transform: scale(1.1);
   }
 
   &.completed {
-    background: var(--success);
+    background: #10b981;
     color: #ffffff;
+    border-color: #10b981;
   }
 }
 
@@ -75,6 +80,16 @@
   font-weight: 500;
   color: #6b7280;
   white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.step-item:has(.step-circle.active) .step-label {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.step-item:has(.step-circle.completed) .step-label {
+  color: #10b981;
 }
 
 .step-line {
