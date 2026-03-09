@@ -220,11 +220,9 @@ app.UseSerilogRequestLogging();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
+// Enable Swagger in ALL environments
 app.UseSwagger();
 app.UseSwaggerUI();
-}
 
 app.UseCors(corsPolicyName);
 
