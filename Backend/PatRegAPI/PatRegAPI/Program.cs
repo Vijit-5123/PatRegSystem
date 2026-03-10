@@ -234,8 +234,8 @@ app.MapControllers();
 // =========================
 // RENDER PORT BINDING
 // =========================
-var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
-app.Urls.Add($"http://*:{port}");
+var port = Environment.GetEnvironmentVariable("PORT") ?? "7065";
+app.Urls.Add($"https://*:{port}");
 
 app.Run();
 
