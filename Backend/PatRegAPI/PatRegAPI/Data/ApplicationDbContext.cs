@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PatRegAPI.Models;
+using PatRegAPI.Models.Applications;
 using PatRegAPI.Models.Enums;
 using PatRegAPI.Models.Identity;
 
@@ -26,6 +27,7 @@ namespace PatRegAPI.Data
         public DbSet<AssessmentQuestion> AssessmentQuestions { get; set; }
         public DbSet<ClinicalAssessment> ClinicalAssessments { get; set; }
         public DbSet<AssessmentResponse> AssessmentResponses { get; set; }
+        public DbSet<UserApplication> Applications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -59,6 +61,10 @@ namespace PatRegAPI.Data
                 .Property(q => q.QuestionType)
                 .HasConversion<string>();
 
+            builder.Entity<UserApplication>()
+                .Property(a => a.Status)
+                .HasConversion<string>();
+
             // =========================
             // UNIQUE CONSTRAINTS
             // =========================
@@ -74,6 +80,13 @@ namespace PatRegAPI.Data
             builder.Entity<ApplicationUser>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            builder.Entity<UserApplication>(entity =>
+            {
+                entity.HasIndex(a => a.Email);
+                entity.HasIndex(a => a.Status);
+                entity.HasIndex(a => a.CreatedAt);
+            });
 
             // =========================
             // RELATIONSHIPS

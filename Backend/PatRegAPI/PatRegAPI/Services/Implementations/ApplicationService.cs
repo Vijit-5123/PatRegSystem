@@ -1,30 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using PatRegAPI.Data;
 using PatRegAPI.DTOs.Applications;
 using PatRegAPI.Models.Applications;
 using PatRegAPI.Services.Interfaces;
-using System.Text.Json;
 
 namespace PatRegAPI.Services.Implementations
 {
     public class ApplicationService : IApplicationService
     {
-        private readonly string _filePath;
-        private static readonly SemaphoreSlim _fileLock = new(1, 1);
-        private readonly JsonSerializerOptions _jsonOptions;
+        private readonly ApplicationDbContext _context;
 
-        public ApplicationService(IWebHostEnvironment env)
+        public ApplicationService(ApplicationDbContext context)
         {
-            _filePath = Path.Combine(env.ContentRootPath, "Storage", "applications.json");
-            _jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            };
+            _context = context;
         }
 
         public async Task<IEnumerable<ApplicationResponseDto>> GetAllAsync()
         {
-            var applications = await ReadApplicationsAsync();
-            return applications.Select(MapToDto).OrderByDescending(a => a.CreatedAt);
+            var applications = await _context.Applications
+                .OrderByDescending(a => a.CreatedAt)
+                .ToListAsync();
+
+            return applications.Select(MapToDto);
         }
 
         public async Task<ApplicationResponseDto> CreateAsync(CreateApplicationDto dto)
@@ -44,17 +41,8 @@ namespace PatRegAPI.Services.Implementations
                 CreatedAt = DateTime.UtcNow
             };
 
-            await _fileLock.WaitAsync();
-            try
-            {
-                var applications = await ReadApplicationsAsync();
-                applications.Add(application);
-                await WriteApplicationsAsync(applications);
-            }
-            finally
-            {
-                _fileLock.Release();
-            }
+            _context.Applications.Add(application);
+            await _context.SaveChangesAsync();
 
             return MapToDto(application);
         }
@@ -71,64 +59,26 @@ namespace PatRegAPI.Services.Implementations
 
         public async Task<bool> DeleteAsync(Guid id)
         {
-            await _fileLock.WaitAsync();
-            try
-            {
-                var applications = await ReadApplicationsAsync();
-                var application = applications.FirstOrDefault(a => a.Id == id);
+            var application = await _context.Applications.FindAsync(id);
 
-                if (application == null)
-                    return false;
+            if (application == null)
+                return false;
 
-                applications.Remove(application);
-                await WriteApplicationsAsync(applications);
-                return true;
-            }
-            finally
-            {
-                _fileLock.Release();
-            }
+            _context.Applications.Remove(application);
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         private async Task<bool> UpdateStatusAsync(Guid id, ApplicationStatus status)
         {
-            await _fileLock.WaitAsync();
-            try
-            {
-                var applications = await ReadApplicationsAsync();
-                var application = applications.FirstOrDefault(a => a.Id == id);
+            var application = await _context.Applications.FindAsync(id);
 
-                if (application == null)
-                    return false;
+            if (application == null)
+                return false;
 
-                application.Status = status;
-                await WriteApplicationsAsync(applications);
-                return true;
-            }
-            finally
-            {
-                _fileLock.Release();
-            }
-        }
-
-        private async Task<List<UserApplication>> ReadApplicationsAsync()
-        {
-            if (!File.Exists(_filePath))
-                return new List<UserApplication>();
-
-            var json = await File.ReadAllTextAsync(_filePath);
-            
-            if (string.IsNullOrWhiteSpace(json))
-                return new List<UserApplication>();
-
-            return JsonSerializer.Deserialize<List<UserApplication>>(json, _jsonOptions) 
-                   ?? new List<UserApplication>();
-        }
-
-        private async Task WriteApplicationsAsync(List<UserApplication> applications)
-        {
-            var json = JsonSerializer.Serialize(applications, _jsonOptions);
-            await File.WriteAllTextAsync(_filePath, json);
+            application.Status = status;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         private static ApplicationResponseDto MapToDto(UserApplication application)

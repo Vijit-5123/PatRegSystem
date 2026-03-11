@@ -52,7 +52,12 @@ export class JoinUsPage implements OnInit {
     const payload: CreateApplicationDto = {
       fullName: this.applicationForm.value.fullName,
       email: this.applicationForm.value.email,
-      roleRequested: this.applicationForm.value.roleRequested
+      phone: this.applicationForm.value.phone,
+      roleRequested: this.applicationForm.value.roleRequested,
+      licenseNumber: this.applicationForm.value.licenseNumber,
+      yearsOfExperience: this.applicationForm.value.yearsOfExperience,
+      organization: this.applicationForm.value.organization,
+      motivation: this.applicationForm.value.motivation
     };
 
     this.applicationApiService.createApplication(payload).subscribe({

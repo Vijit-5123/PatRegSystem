@@ -7,7 +7,12 @@ export enum ApplicationStatus {
 export interface CreateApplicationDto {
   fullName: string;
   email: string;
+  phone?: string;
   roleRequested: string;
+  licenseNumber?: string;
+  yearsOfExperience?: number;
+  organization?: string;
+  motivation?: string;
 }
 
 export interface ApplicationDto {
