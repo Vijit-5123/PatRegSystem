@@ -1,0 +1,84 @@
+<mat-card class="chat-container">
+
+  <!-- Header with Streaming Toggle -->
+  <div class="chat-header">
+    <div class="header-content">
+      <span class="title">AI Clinical Copilot</span>
+      <div class="streaming-toggle">
+        <mat-slide-toggle 
+          [(ngModel)]="useStreaming"
+          (change)="toggleStreamingMode()"
+          [disabled]="isLoading || isStreaming">
+          <span class="toggle-label">Streaming</span>
+        </mat-slide-toggle>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div #scrollContainer class="chat-messages">
+
+    <div *ngFor="let msg of messages; let i = index"
+         class="message"
+         [ngClass]="{ 
+           'user-message': msg.isUser, 
+           'bot-message': !msg.isUser,
+           'streaming-message': !msg.isUser && isStreaming && i === messages.length - 1
+         }">
+
+      {{ msg.text }}
+      
+      <!-- Streaming cursor for active streaming message -->
+      <span *ngIf="!msg.isUser && isStreaming && i === messages.length - 1 && msg.text && msg.text !== 'Thinking...'" 
+            class="streaming-cursor">|</span>
+
+    </div>
+
+    <!-- Loading indicator for regular mode -->
+    <div *ngIf="isLoading && !isStreaming" class="bot-message typing">
+      Thinking...
+    </div>
+
+    <!-- Streaming indicator -->
+    <div *ngIf="isStreaming" class="streaming-indicator">
+      <span class="streaming-dots">●●●</span>
+      <span class="streaming-text">AI is responding...</span>
+    </div>
+
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input">
+
+    <mat-form-field appearance="outline" class="input-field">
+      <input matInput
+             placeholder="Ask about a patient..."
+             [(ngModel)]="userInput"
+             (keydown)="handleKey($event)"
+             [disabled]="isLoading || isStreaming">
+    </mat-form-field>
+
+    <button mat-raised-button
+            color="primary"
+            (click)="sendMessage()"
+            [disabled]="isLoading || isStreaming || !userInput.trim()">
+      <span *ngIf="!isLoading && !isStreaming">Send</span>
+      <span *ngIf="isLoading">Sending...</span>
+      <span *ngIf="isStreaming">Streaming...</span>
+    </button>
+
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar" *ngIf="isLoading || isStreaming">
+    <div class="status-content">
+      <span *ngIf="isLoading && !isStreaming" class="status-text">
+        🤔 Processing your request...
+      </span>
+      <span *ngIf="isStreaming" class="status-text">
+        ⚡ Streaming response in real-time...
+      </span>
+    </div>
+  </div>
+
+</mat-card>

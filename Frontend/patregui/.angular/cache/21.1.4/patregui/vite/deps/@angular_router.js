@@ -1,7 +1,6 @@
 import {
   Title
-} from "./chunk-H2QO2SA4.js";
-import "./chunk-SK3WZKZU.js";
+} from "./chunk-TUVEAENK.js";
 import {
   HashLocationStrategy,
   Location,
@@ -12,6 +11,7 @@ import {
   PlatformNavigation,
   ViewportScroller
 } from "./chunk-VYAA47NR.js";
+import "./chunk-SK3WZKZU.js";
 import {
   LOCATION_INITIALIZED,
   PlatformLocation
@@ -91,11 +91,11 @@ import {
   ɵɵqueryRefresh,
   ɵɵsanitizeUrlOrResourceUrl
 } from "./chunk-NCIB3LIF.js";
+import "./chunk-JRFR6BLO.js";
 import {
   defer,
   isObservable
 } from "./chunk-HWYXSU2G.js";
-import "./chunk-JRFR6BLO.js";
 import {
   BehaviorSubject,
   EMPTY,

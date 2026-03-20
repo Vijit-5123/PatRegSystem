@@ -72,6 +72,16 @@
           <span matListItemTitle>Templates</span>
         </a>
       }
+
+      @if (authService.hasAnyRole([AppRoles.Admin, AppRoles.Doctor, AppRoles.Nurse])) {
+        <a mat-list-item 
+           routerLink="/app/chat" 
+           routerLinkActive="active"
+           (click)="closeSidenavOnMobile()">
+          <mat-icon matListItemIcon>smart_toy</mat-icon>
+          <span matListItemTitle>AI Copilot</span>
+        </a>
+      }
     </mat-nav-list>
   </mat-sidenav>
 

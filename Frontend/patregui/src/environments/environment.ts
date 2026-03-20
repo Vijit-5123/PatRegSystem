@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiBaseUrl: 'https://patregsystem-api.onrender.com/api'
+  apiBaseUrl: 'http://localhost:10000/api'
 };

@@ -134,6 +134,12 @@ builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// AI Lab Upload Service
+builder.Services.AddScoped<ILabUploadService, LabUploadService>();
+
+// AI Chatbot Service
+builder.Services.AddScoped<IChatService, ChatService>();
+
 builder.Services.AddControllers()
 .AddJsonOptions(options =>
 {

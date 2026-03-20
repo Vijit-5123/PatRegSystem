@@ -1,0 +1,13 @@
+# Python dependencies
+fastapi
+uvicorn
+easyocr
+pdf2image
+pillow
+google-genai
+pydantic
+numpy
+opencv-python
+python-multipart
+python-dotenv
+requests

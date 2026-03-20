@@ -16,6 +16,7 @@ import { JoinUsPage } from './public/join-us/join-us.page';
 import { ForgotPasswordPage } from './public/forgot-password/forgot-password.page';
 import { ResetPasswordPage } from './public/reset-password/reset-password.page';
 import { AdminApplicationsPage } from './features/admin/applications/applications.page';
+import { ChatComponent } from './features/chat/chat.component';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { AppRoles } from './core/constants/app-roles';
@@ -113,6 +114,12 @@ export const routes: Routes = [
         component: PatientListPage,
         canActivate: [roleGuard],
         data: { roles: [AppRoles.Admin, AppRoles.Doctor, AppRoles.Nurse, AppRoles.Receptionist] }
+      },
+      { 
+        path: 'chat', 
+        component: ChatComponent,
+        canActivate: [roleGuard],
+        data: { roles: [AppRoles.Admin, AppRoles.Doctor, AppRoles.Nurse] }
       }
     ]
   }

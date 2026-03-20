@@ -18,13 +18,16 @@ import { EnumUtils } from '../../../core/utils/enum.utils';
 import Swal from 'sweetalert2';
 
 import { InsuranceTabComponent } from './components/insurance-tab/insurance-tab.component';
+import { LabMethodModalComponent, LabEntryMethod } from '../components/lab-method-modal/lab-method-modal.component';
+import { UploadLabModalComponent } from '../components/upload-lab-modal/upload-lab-modal.component';
+import { LabUploadResponse } from '../../../core/services/lab-upload.service';
 
 type TabType = 'demographics' | 'kidney' | 'labs' | 'assessments' | 'insurance';
 
 @Component({
   selector: 'app-patient-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InsuranceTabComponent],
+  imports: [CommonModule, ReactiveFormsModule, InsuranceTabComponent, LabMethodModalComponent, UploadLabModalComponent],
   templateUrl: './patient-detail.page.html',
   styleUrls: ['./patient-detail.page.scss']
 })
@@ -57,6 +60,10 @@ export class PatientDetailPage implements OnInit {
   availableTemplates = signal<AssessmentTemplateDto[]>([]);
   templatesLoading = signal<boolean>(false);
   creatingAssessment = signal<boolean>(false);
+
+  // AI Lab Upload signals
+  showMethodModal = signal<boolean>(false);
+  showUploadModal = signal<boolean>(false);
 
   CKDStage = CKDStage;
   DialysisType = DialysisType;
@@ -334,6 +341,13 @@ export class PatientDetailPage implements OnInit {
   }
 
   openLabModal(editMode: boolean = false, labResult?: LabResultResponseDto): void {
+    if (!editMode) {
+      // For new lab results, show method selection modal
+      this.showMethodModal.set(true);
+      return;
+    }
+
+    // For editing existing lab results, go directly to the form
     this.isLabEditMode.set(editMode);
     if (editMode && labResult) {
       this.editingLabId.set(labResult.id);
@@ -346,9 +360,6 @@ export class PatientDetailPage implements OnInit {
         hemoglobin: labResult.hemoglobin ?? '',
         albumin: labResult.albumin ?? ''
       });
-    } else {
-      this.editingLabId.set(null);
-      this.labForm.reset();
     }
     this.showLabModal.set(true);
   }
@@ -678,5 +689,83 @@ export class PatientDetailPage implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/app/patients']);
+  }
+
+  // AI Lab Upload Methods
+  onMethodSelected(method: LabEntryMethod): void {
+    this.showMethodModal.set(false);
+    
+    if (method === 'upload') {
+      this.showUploadModal.set(true);
+    } else {
+      // Manual entry - open the regular lab form
+      this.isLabEditMode.set(false);
+      this.editingLabId.set(null);
+      this.labForm.reset();
+      this.showLabModal.set(true);
+    }
+  }
+
+  onMethodModalCancel(): void {
+    this.showMethodModal.set(false);
+  }
+
+  onUploadSuccess(response: LabUploadResponse): void {
+    this.showUploadModal.set(false);
+    
+    // Defensive logging for debugging
+    console.log('AI Upload Response:', response);
+    console.log('Extracted Lab Values:', response?.labValues);
+    
+    // Validate response shape
+    if (!response || !response.labValues) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Invalid response format from AI service'
+      });
+      return;
+    }
+    
+    const labValues = response.labValues;
+    
+    // Prepare the form for manual entry with AI-extracted values
+    this.isLabEditMode.set(false);
+    this.editingLabId.set(null);
+    this.labForm.reset();
+    
+    // Set today's date only if the field is empty
+    if (!this.labForm.value.testDate) {
+      this.labForm.patchValue({
+        testDate: new Date().toISOString().split('T')[0]
+      });
+    }
+    
+    // Patch the form with AI-extracted values
+    // Using ?? (nullish coalescing) instead of || to preserve zero values
+    this.labForm.patchValue({
+      creatinine: labValues.creatinine ?? '',
+      gfr: labValues.egfr ?? '',
+      bun: labValues.bun ?? '',
+      potassium: labValues.potassium ?? '',
+      hemoglobin: labValues.hemoglobin ?? '',
+      albumin: labValues.albumin ?? ''
+    });
+    
+    // Show the lab form with pre-filled values
+    this.showLabModal.set(true);
+    
+    // Show success message
+    Swal.fire({
+      icon: 'success',
+      title: 'Lab Values Extracted',
+      text: 'AI has extracted lab values from your document. Please review and save.',
+      timer: 3000,
+      showConfirmButton: false
+    });
+  }
+
+  onUploadCancel(): void {
+    this.showUploadModal.set(false);
   }
 }

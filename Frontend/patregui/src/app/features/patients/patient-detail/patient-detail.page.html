@@ -564,3 +564,19 @@
     </div>
   </div>
 }
+
+<!-- Lab Method Selection Modal -->
+@if (showMethodModal()) {
+  <app-lab-method-modal
+    (methodSelected)="onMethodSelected($event)"
+    (cancel)="onMethodModalCancel()">
+  </app-lab-method-modal>
+}
+
+<!-- Lab Upload Modal -->
+@if (showUploadModal()) {
+  <app-upload-lab-modal
+    (success)="onUploadSuccess($event)"
+    (cancel)="onUploadCancel()">
+  </app-upload-lab-modal>
+}
